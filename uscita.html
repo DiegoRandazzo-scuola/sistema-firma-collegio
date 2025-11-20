@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Firma Uscita - Collegio Docenti</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --error-color: #e74c3c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .location-status {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .location-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .location-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .location-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .signature-container {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            height: 200px;
+            margin-bottom: 15px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #signatureCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            display: block;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219955;
+        }
+        
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .security-info {
+            background: #e8f5e9;
+            border-left: 4px solid var(--success-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .coordinates-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        .admin-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .teacher-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 5px 0;
+            background: white;
+        }
+        
+        .gps-tips {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .signature-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        
+        .signature-image {
+            max-width: 150px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+        
+        .help-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ccc;
+            font-size: 16px;
+            pointer-events: none;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚪 Sistema Firma Uscita</h1>
+            <p>Collegio Docenti - Registrazione Uscita</p>
+        </header>
+
+        <div class="info-box">
+            <h3>ℹ️ Informazioni</h3>
+            <p>Questa pagina è dedicata alla registrazione dell'uscita dal collegio docenti. La firma dell'uscita verrà registrata insieme all'orario attuale.</p>
+        </div>
+
+        <div class="panel">
+            <h2>📍 Verifica Posizione in Sede</h2>
+            
+            <div id="locationStatus" class="location-status location-warning">
+                Clicca "Verifica Posizione" per controllare se sei nella scuola
+            </div>
+            
+            <div class="gps-tips">
+                <h4>📡 Per una geolocalizzazione precisa:</h4>
+                <p>• <strong>Attiva il Wi-Fi</strong> (migliora la precisione)</p>
+                <p>• <strong>Esci all'aperto</strong> se dentro un edificio</p>
+                <p>• <strong>Attiva il GPS</strong> nelle impostazioni del telefono</p>
+            </div>
+            
+            <button id="verifyLocation" class="btn-primary">
+                📍 Verifica la Mia Posizione
+            </button>
+            
+            <div id="coordinatesInfo" class="coordinates-display" style="display: none;"></div>
+        </div>
+
+        <div class="panel">
+            <h2>✏️ Registra la Tua Uscita</h2>
+            
+            <form id="signatureForm">
+                <div class="form-group">
+                    <label for="teacherSelect">Seleziona il tuo nome *</label>
+                    <select id="teacherSelect" required>
+                        <option value="">-- Caricamento docenti... --</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="teacherSubject">Materia Insegnata *</label>
+                    <input type="text" id="teacherSubject" placeholder="Es: Matematica, Italiano..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Firma Digitale per l'Uscita *</label>
+                    <div class="signature-container">
+                        <canvas id="signatureCanvas"></canvas>
+                        <div class="help-text" id="helpText">Firma qui con il mouse o il dito</div>
+                    </div>
+                    <button type="button" id="clearSignature" class="btn-secondary">
+                        🗑️ Cancella Firma
+                    </button>
+                </div>
+                
+                <button type="submit" id="submitForm" class="btn-success" disabled>
+                    ✅ Conferma Uscita
+                </button>
+            </form>
+            
+            <div id="message" style="margin-top: 20px; text-align: center;"></div>
+        </div>
+
+        <div class="admin-section">
+            <p>
+                <a href="firma.html" style="color: var(--primary-color); text-decoration: none; font-weight: bold; margin-right: 15px;">
+                    📋 Vai all'Area Firma Ingresso
+                </a>
+                <a href="admin.html" style="color: var(--primary-color); text-decoration: none; font-weight: bold;">
+                    🔐 Vai all'Area Amministratore
+                </a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // COORDINATE DELLA TUA SCUOLA (stesse dell'ingresso)
+        const SCHOOL_LOCATION = {
+            latitude: 44.0483148,
+            longitude: 12.5823593,
+            radius: 2.0
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('signatureCanvas');
+            const ctx = canvas.getContext('2d');
+            const verifyBtn = document.getElementById('verifyLocation');
+            const locationStatus = document.getElementById('locationStatus');
+            const coordinatesInfo = document.getElementById('coordinatesInfo');
+            const submitBtn = document.getElementById('submitForm');
+            const form = document.getElementById('signatureForm');
+            const messageDiv = document.getElementById('message');
+            const clearBtn = document.getElementById('clearSignature');
+            const teacherSelect = document.getElementById('teacherSelect');
+            const helpText = document.getElementById('helpText');
+            
+            let isLocationVerified = false;
+            let userCoordinates = null;
+            let hasSignature = false;
+            let currentSignatureData = null;
+
+            // Carica docenti dal localStorage
+            function loadTeachers() {
+                const teachers = JSON.parse(localStorage.getItem('teachersList')) || [];
+                teacherSelect.innerHTML = '<option value="">-- Seleziona docente --</option>';
+                
+                teachers.forEach(teacher => {
+                    const option = document.createElement('option');
+                    option.value = teacher.nome;
+                    option.textContent = `${teacher.nome} - ${teacher.materia}`;
+                    option.setAttribute('data-materia', teacher.materia);
+                    teacherSelect.appendChild(option);
+                });
+                
+                // Auto-compila la materia quando si seleziona un docente
+                teacherSelect.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    if (selectedOption && selectedOption.value) {
+                        document.getElementById('teacherSubject').value = selectedOption.getAttribute('data-materia');
+                    }
+                });
+            }
+
+            function initCanvas() {
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#2c3e50';
+                
+                // Mostra il testo di aiuto
+                helpText.style.display = 'block';
+            }
+
+            // Eventi firma
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            function startDrawing(e) {
+                isDrawing = true;
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+                if (!hasSignature) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    hasSignature = true;
+                    // Nascondi il testo di aiuto quando inizia a disegnare
+                    helpText.style.display = 'none';
+                }
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(e.offsetX, e.offsetY);
+                ctx.stroke();
+                [lastX, lastY] = [e.offsetX, e.offsetY];
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                startDrawing({
+                    offsetX: touch.clientX - rect.left,
+                    offsetY: touch.clientY - rect.top
+                });
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                draw({
+                    offsetX: touch.clientX - rect.left,
+                    offsetY: touch.clientY - rect.top
+                });
+            });
+
+            canvas.addEventListener('touchend', stopDrawing);
+
+            clearBtn.addEventListener('click', () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hasSignature = false;
+                currentSignatureData = null;
+                helpText.style.display = 'block'; // Mostra di nuovo il testo di aiuto
+                initCanvas();
+            });
+
+            // VERIFICA POSIZIONE
+            verifyBtn.addEventListener('click', function() {
+                if (!navigator.geolocation) {
+                    showMessage('Geolocalizzazione non supportata', 'error');
+                    return;
+                }
+
+                locationStatus.textContent = '⏳ Rilevamento posizione in corso...';
+                locationStatus.className = 'location-status location-warning';
+                verifyBtn.disabled = true;
+
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        userCoordinates = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                            accuracy: position.coords.accuracy
+                        };
+
+                        const distance = calculateDistance(
+                            userCoordinates.lat, 
+                            userCoordinates.lng,
+                            SCHOOL_LOCATION.latitude, 
+                            SCHOOL_LOCATION.longitude
+                        );
+
+                        const distanceMeters = Math.round(distance * 1000);
+
+                        coordinatesInfo.innerHTML = `
+                            <strong>📍 Tua posizione:</strong> ${userCoordinates.lat.toFixed(6)}, ${userCoordinates.lng.toFixed(6)}<br>
+                            <strong>🏫 Scuola:</strong> ${SCHOOL_LOCATION.latitude}, ${SCHOOL_LOCATION.longitude}<br>
+                            <strong>📏 Distanza:</strong> ${distanceMeters} metri<br>
+                            <strong>🎯 Accuratezza GPS:</strong> ±${Math.round(userCoordinates.accuracy)} metri
+                        `;
+                        coordinatesInfo.style.display = 'block';
+
+                        const maxAllowedDistance = 2000;
+                        
+                        if (distanceMeters <= maxAllowedDistance) {
+                            isLocationVerified = true;
+                            locationStatus.textContent = `✅ Sei in sede! Distanza: ${distanceMeters} metri`;
+                            locationStatus.className = 'location-status location-success';
+                            submitBtn.disabled = false;
+                            showMessage('Posizione verificata! Ora puoi firmare l\'uscita.', 'success');
+                        } else {
+                            isLocationVerified = false;
+                            locationStatus.textContent = `❌ Sei a ${distanceMeters} metri dalla scuola.`;
+                            locationStatus.className = 'location-status location-error';
+                            submitBtn.disabled = true;
+                            showMessage('Non sei nella sede della scuola.', 'error');
+                        }
+                        
+                        verifyBtn.disabled = false;
+                    },
+                    function(error) {
+                        let message = '';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                message = 'Permesso di geolocalizzazione negato.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                message = 'Posizione non disponibile. Attiva il Wi-Fi/GPS.';
+                                break;
+                            case error.TIMEOUT:
+                                message = 'Tempo scaduto. Riprova all\'aperto.';
+                                break;
+                            default:
+                                message = 'Errore nel rilevamento della posizione';
+                        }
+                        
+                        locationStatus.textContent = `❌ ${message}`;
+                        locationStatus.className = 'location-status location-error';
+                        isLocationVerified = false;
+                        submitBtn.disabled = true;
+                        verifyBtn.disabled = false;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 30000,
+                        maximumAge: 600000
+                    }
+                );
+            });
+
+            function calculateDistance(lat1, lon1, lat2, lon2) {
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = 
+                    Math.sin(dLat/2) * Math.sin(dLat/2) +
+                    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                    Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                return R * c;
+            }
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!isLocationVerified) {
+                    showMessage('Devi prima verificare la tua posizione!', 'error');
+                    return;
+                }
+
+                if (!hasSignature) {
+                    showMessage('Devi apporre la firma digitale!', 'error');
+                    return;
+                }
+
+                const name = teacherSelect.value;
+                const subject = document.getElementById('teacherSubject').value;
+
+                if (!name || !subject) {
+                    showMessage('Compila tutti i campi obbligatori!', 'error');
+                    return;
+                }
+
+                const now = new Date();
+                
+                const formData = {
+                    nome: name,
+                    materia: subject,
+                    timestamp: now.toLocaleString('it-IT'),
+                    timestampISO: now.toISOString(),
+                    coordinates: userCoordinates,
+                    distance: calculateDistance(
+                        userCoordinates.lat, 
+                        userCoordinates.lng,
+                        SCHOOL_LOCATION.latitude, 
+                        SCHOOL_LOCATION.longitude
+                    ).toFixed(3),
+                    signature: canvas.toDataURL(),
+                    tipo: 'uscita' // Aggiungiamo il tipo per distinguere ingresso/uscita
+                };
+
+                saveToLocalStorage(formData);
+                
+                showMessage('✅ Uscita registrata con successo!', 'success');
+                
+                form.reset();
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hasSignature = false;
+                currentSignatureData = null;
+                helpText.style.display = 'block';
+                submitBtn.disabled = true;
+                isLocationVerified = false;
+                coordinatesInfo.style.display = 'none';
+            });
+
+            function showMessage(text, type) {
+                messageDiv.textContent = text;
+                messageDiv.style.color = type === 'success' ? 'green' : 'red';
+                messageDiv.style.fontWeight = 'bold';
+                messageDiv.style.padding = '10px';
+                messageDiv.style.borderRadius = '5px';
+                messageDiv.style.backgroundColor = type === 'success' ? '#f0fff4' : '#fff5f5';
+                
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                    messageDiv.style.backgroundColor = 'transparent';
+                }, 5000);
+            }
+
+            function saveToLocalStorage(data) {
+                const existing = getUsciteFromStorage();
+                existing.push(data);
+                localStorage.setItem('usciteCollegio', JSON.stringify(existing));
+            }
+
+            function getUsciteFromStorage() {
+                return JSON.parse(localStorage.getItem('usciteCollegio') || '[]');
+            }
+
+            // Inizializza
+            initCanvas();
+            loadTeachers();
+            window.addEventListener('resize', initCanvas);
+        });
+    </script>
+</body>
+</html>

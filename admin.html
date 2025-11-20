@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amministrazione - Sistema Firma</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --error-color: #e74c3c;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--error-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+        
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 150px;
+            font-family: monospace;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219955;
+        }
+        
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--error-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .security-info {
+            background: #e8f5e9;
+            border-left: 4px solid var(--success-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .warning-info {
+            background: #fff3cd;
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .admin-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .teacher-option {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 5px 0;
+            background: white;
+        }
+        
+        .signature-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        
+        .signature-image {
+            max-width: 150px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .in-orario { color: var(--success-color); }
+        .in-ritardo { color: var(--error-color); }
+        .non-firmato { color: var(--warning-color); }
+        
+        .csv-format {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        .file-upload {
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0;
+            background: #f8fafc;
+        }
+        
+        .file-upload.dragover {
+            background: #e3f2fd;
+            border-color: #2196F3;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Stili per il menu a tendina docenti */
+        .accordion {
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            padding: 15px 20px;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .accordion-header:hover {
+            background: #34495e;
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: white;
+        }
+        
+        .accordion-content.open {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .docenti-count {
+            background: var(--secondary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal di Login -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-form">
+            <h2>🔐 Accesso Amministratore</h2>
+            <div class="form-group">
+                <label for="adminUsername">Username:</label>
+                <input type="text" id="adminUsername" placeholder="Inserisci username">
+            </div>
+            <div class="form-group">
+                <label for="adminPassword">Password:</label>
+                <input type="password" id="adminPassword" placeholder="Inserisci password">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button id="adminLoginBtn" class="btn-primary" style="flex: 1;">Accedi</button>
+                <button id="cancelAdminLogin" class="btn-secondary" style="flex: 1;">Annulla</button>
+            </div>
+            <div id="adminLoginMessage" style="margin-top: 15px; text-align: center;"></div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContent" style="display: none;">
+        <header>
+            <h1>🔐 Area Amministratore</h1>
+            <p>Collegio Docenti - Gestione Sistema Firma</p>
+            <button id="logoutBtn" class="logout-btn">🚪 Logout</button>
+        </header>
+
+        <div class="panel">
+            <h2>⏰ Gestione Orario Collegio</h2>
+            <div class="form-group">
+                <label for="orarioInizio">Imposta orario di inizio collegio:</label>
+                <input type="datetime-local" id="orarioInizio">
+                <button id="salvaOrario" class="btn-primary">💾 Salva Orario</button>
+            </div>
+            <div id="orarioInfo" class="security-info" style="display: none;">
+                <strong>Orario impostato:</strong> <span id="orarioVisualizza"></span><br>
+                <small>Tolleranza ritardo: 5 minuti</small>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>👥 Gestione Docenti</h2>
+            
+            <!-- AREA CARICAMENTO FILE CSV -->
+            <div class="file-upload" id="fileUploadArea">
+                <div class="upload-icon">📁</div>
+                <h3>Carica File CSV</h3>
+                <p>Trascina il file CSV qui oppure clicca per selezionare</p>
+                <input type="file" id="csvFile" accept=".csv" style="display: none;">
+                <button id="selectFileBtn" class="btn-primary">📂 Seleziona File CSV</button>
+                <div class="csv-format">
+                    <strong>Formato richiesto:</strong> Nome,Cognome,Materia<br>
+                    <strong>Esempio:</strong> Mario Rossi,Matematica
+                </div>
+            </div>
+            
+            <div id="fileInfo" style="display: none; margin: 15px 0;">
+                <strong>File selezionato:</strong> <span id="fileName"></span>
+                <button id="importaCSV" class="btn-success">📥 Importa Docenti</button>
+            </div>
+            
+            <div class="form-group">
+                <h4>Docenti Caricati:</h4>
+                
+                <!-- MENU A TENDINA PER DOCENTI -->
+                <div class="accordion">
+                    <div class="accordion-header" id="docentiAccordionHeader">
+                        <span>
+                            👨‍🏫 Visualizza Elenco Docenti 
+                            <span class="docenti-count" id="docentiCount">0</span>
+                        </span>
+                        <span class="accordion-icon">▼</span>
+                    </div>
+                    <div class="accordion-content" id="docentiAccordionContent">
+                        <div id="docentiList" style="padding: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>📊 Statistiche e Report</h2>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div>Totale Docenti</div>
+                    <div class="stat-number" id="statTotali">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>Firme Registrate</div>
+                    <div class="stat-number in-orario" id="statFirmato">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>In Ritardo</div>
+                    <div class="stat-number in-ritardo" id="statRitardo">0</div>
+                </div>
+                <div class="stat-card">
+                    <div>Non Firmato</div>
+                    <div class="stat-number non-firmato" id="statNonFirmato">0</div>
+                </div>
+            </div>
+            
+            <button id="viewSignatures" class="btn-primary">👁️ Vedi Firme Dettagliate</button>
+            <button id="downloadHTML" class="btn-primary">📄 Scarica Report HTML</button>
+            <button id="downloadExcel" class="btn-primary">📊 Scarica Excel</button>
+        </div>
+
+        <div class="panel">
+            <h2>🔄 Gestione Dati</h2>
+            <div class="warning-info">
+                <strong>⚠️ Attenzione:</strong> Queste operazioni non possono essere annullate
+            </div>
+            
+            <button id="resetFirme" class="btn-danger">🗑️ Reset Tutte le Firme</button>
+            <button id="resetDocenti" class="btn-danger">👥 Reset Elenco Docenti</button>
+            <button id="resetCompleto" class="btn-danger">💥 Reset Completo Sistema</button>
+        </div>
+
+        <div id="signaturesList" style="margin-top: 20px; display: none;"></div>
+
+        <div class="admin-section">
+            <p><a href="firma.html" style="color: var(--primary-color); text-decoration: none; font-weight: bold;">↩️ Torna all'Area Firma Docenti</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // CREDENZIALI AMMINISTRATORE
+        const ADMIN_CREDENTIALS = {
+            username: "admin",
+            password: "collegio2024"
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginModal = document.getElementById('loginModal');
+            const mainContent = document.getElementById('mainContent');
+            const adminUsernameInput = document.getElementById('adminUsername');
+            const adminPasswordInput = document.getElementById('adminPassword');
+            const adminLoginBtn = document.getElementById('adminLoginBtn');
+            const cancelAdminLoginBtn = document.getElementById('cancelAdminLogin');
+            const adminLoginMessage = document.getElementById('adminLoginMessage');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            // Controlla se l'utente è già loggato
+            function checkAdminLogin() {
+                const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+                if (isLoggedIn) {
+                    showMainContent();
+                } else {
+                    showLoginModal();
+                }
+            }
+
+            function showLoginModal() {
+                loginModal.style.display = 'flex';
+                mainContent.style.display = 'none';
+            }
+
+            function showMainContent() {
+                loginModal.style.display = 'none';
+                mainContent.style.display = 'block';
+                initializeAdminPage();
+            }
+
+            // Gestione login
+            adminLoginBtn.addEventListener('click', function() {
+                const username = adminUsernameInput.value.trim();
+                const password = adminPasswordInput.value;
+                
+                if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+                    localStorage.setItem('adminLoggedIn', 'true');
+                    showMainContent();
+                } else {
+                    adminLoginMessage.textContent = 'Credenziali non valide!';
+                    adminLoginMessage.style.color = 'red';
+                }
+            });
+
+            cancelAdminLoginBtn.addEventListener('click', function() {
+                window.location.href = 'firma.html';
+            });
+
+            // Gestione logout
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('adminLoggedIn');
+                showLoginModal();
+                adminUsernameInput.value = '';
+                adminPasswordInput.value = '';
+                adminLoginMessage.textContent = '';
+            });
+
+            // Chiudi il modal cliccando fuori
+            loginModal.addEventListener('click', function(e) {
+                if (e.target === loginModal) {
+                    window.location.href = 'firma.html';
+                }
+            });
+
+            // Inizializza il controllo del login
+            checkAdminLogin();
+
+            // FUNZIONALITÀ AMMINISTRATORE (solo se loggato)
+            function initializeAdminPage() {
+                const orarioInizioInput = document.getElementById('orarioInizio');
+                const salvaOrarioBtn = document.getElementById('salvaOrario');
+                const orarioInfoDiv = document.getElementById('orarioInfo');
+                const orarioVisualizzaSpan = document.getElementById('orarioVisualizza');
+                const csvFileInput = document.getElementById('csvFile');
+                const selectFileBtn = document.getElementById('selectFileBtn');
+                const fileUploadArea = document.getElementById('fileUploadArea');
+                const fileInfoDiv = document.getElementById('fileInfo');
+                const fileNameSpan = document.getElementById('fileName');
+                const importaCSVBtn = document.getElementById('importaCSV');
+                const docentiList = document.getElementById('docentiList');
+                const docentiAccordionHeader = document.getElementById('docentiAccordionHeader');
+                const docentiAccordionContent = document.getElementById('docentiAccordionContent');
+                const docentiCount = document.getElementById('docentiCount');
+                const viewSignaturesBtn = document.getElementById('viewSignatures');
+                const downloadHTMLBtn = document.getElementById('downloadHTML');
+                const downloadExcelBtn = document.getElementById('downloadExcel');
+                const resetFirmeBtn = document.getElementById('resetFirme');
+                const resetDocentiBtn = document.getElementById('resetDocenti');
+                const resetCompletoBtn = document.getElementById('resetCompleto');
+                const signaturesList = document.getElementById('signaturesList');
+                const statTotali = document.getElementById('statTotali');
+                const statFirmato = document.getElementById('statFirmato');
+                const statRitardo = document.getElementById('statRitardo');
+                const statNonFirmato = document.getElementById('statNonFirmato');
+
+                // Gestione menu a tendina docenti
+                docentiAccordionHeader.addEventListener('click', function() {
+                    const isOpen = docentiAccordionContent.classList.contains('open');
+                    const icon = this.querySelector('.accordion-icon');
+                    
+                    if (isOpen) {
+                        docentiAccordionContent.classList.remove('open');
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        docentiAccordionContent.classList.add('open');
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+
+                // Carica dati all'avvio
+                caricaOrario();
+                caricaDocenti();
+                aggiornaStatistiche();
+
+                // GESTIONE ORARIO
+                salvaOrarioBtn.addEventListener('click', function() {
+                    const orario = orarioInizioInput.value;
+                    if (orario) {
+                        localStorage.setItem('orarioInizioCollegio', orario);
+                        caricaOrario();
+                        alert('Orario salvato con successo!');
+                    } else {
+                        alert('Inserisci un orario valido.');
+                    }
+                });
+
+                function caricaOrario() {
+                    const orario = localStorage.getItem('orarioInizioCollegio');
+                    if (orario) {
+                        orarioInizioInput.value = orario;
+                        orarioVisualizzaSpan.textContent = new Date(orario).toLocaleString('it-IT');
+                        orarioInfoDiv.style.display = 'block';
+                    } else {
+                        orarioInfoDiv.style.display = 'none';
+                    }
+                }
+
+                // GESTIONE CARICAMENTO FILE CSV
+                selectFileBtn.addEventListener('click', function() {
+                    csvFileInput.click();
+                });
+
+                csvFileInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        fileNameSpan.textContent = file.name;
+                        fileInfoDiv.style.display = 'block';
+                    }
+                });
+
+                // Drag and drop functionality
+                fileUploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    fileUploadArea.classList.add('dragover');
+                });
+
+                fileUploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    fileUploadArea.classList.remove('dragover');
+                });
+
+                fileUploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    fileUploadArea.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        csvFileInput.files = files;
+                        fileNameSpan.textContent = files[0].name;
+                        fileInfoDiv.style.display = 'block';
+                    }
+                });
+
+                // Click sull'area di upload
+                fileUploadArea.addEventListener('click', function() {
+                    csvFileInput.click();
+                });
+
+                // IMPORT CSV
+                importaCSVBtn.addEventListener('click', function() {
+                    const file = csvFileInput.files[0];
+                    if (!file) {
+                        alert('Seleziona un file CSV prima di importare.');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const csvText = e.target.result;
+                            const docenti = parseCSV(csvText);
+                            if (docenti.length > 0) {
+                                localStorage.setItem('teachersList', JSON.stringify(docenti));
+                                caricaDocenti();
+                                fileInfoDiv.style.display = 'none';
+                                csvFileInput.value = '';
+                                alert(`✅ Importati ${docenti.length} docenti con successo!`);
+                                
+                                // Apri automaticamente il menu dopo l'importazione
+                                if (!docentiAccordionContent.classList.contains('open')) {
+                                    docentiAccordionContent.classList.add('open');
+                                    docentiAccordionHeader.querySelector('.accordion-icon').style.transform = 'rotate(180deg)';
+                                }
+                            } else {
+                                alert('❌ Nessun docente valido trovato nel CSV. Controlla il formato.');
+                            }
+                        } catch (error) {
+                            alert('❌ Errore nella lettura del file CSV: ' + error.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                });
+
+                function parseCSV(csvText) {
+                    const lines = csvText.split('\n');
+                    const docenti = [];
+                    
+                    for (let line of lines) {
+                        line = line.trim();
+                        // Salta le righe vuote e le intestazioni
+                        if (line && !line.startsWith('//') && !line.toLowerCase().includes('nome') && !line.toLowerCase().includes('docente')) {
+                            const parts = line.split(',');
+                            if (parts.length >= 2) {
+                                docenti.push({
+                                    nome: parts[0].trim(),
+                                    materia: parts[1].trim()
+                                });
+                            } else if (parts.length === 1 && parts[0].trim()) {
+                                // Se c'è solo il nome
+                                docenti.push({
+                                    nome: parts[0].trim(),
+                                    materia: "Non specificata"
+                                });
+                            }
+                        }
+                    }
+                    
+                    return docenti;
+                }
+
+                function caricaDocenti() {
+                    const docenti = JSON.parse(localStorage.getItem('teachersList') || '[]');
+                    docentiList.innerHTML = '';
+                    
+                    if (docenti.length === 0) {
+                        docentiList.innerHTML = '<div class="empty-message">Nessun docente caricato</div>';
+                    } else {
+                        docenti.forEach((docente, index) => {
+                            const div = document.createElement('div');
+                            div.className = 'teacher-option';
+                            div.innerHTML = `
+                                <span style="flex: 1;">${docente.nome} - ${docente.materia}</span>
+                                <button class="btn-secondary" onclick="rimuoviDocente(${index})" style="padding: 5px 10px; font-size: 12px;">🗑️ Rimuovi</button>
+                            `;
+                            docentiList.appendChild(div);
+                        });
+                    }
+                    
+                    // Aggiorna il contatore
+                    docentiCount.textContent = docenti.length;
+                    aggiornaStatistiche();
+                }
+
+                // Funzione per rimuovere un docente (accessibile globalmente)
+                window.rimuoviDocente = function(index) {
+                    const docenti = JSON.parse(localStorage.getItem('teachersList') || '[]');
+                    if (index >= 0 && index < docenti.length) {
+                        const docenteDaRimuovere = docenti[index];
+                        if (confirm(`Sei sicuro di voler rimuovere il docente: ${docenteDaRimuovere.nome}?`)) {
+                            docenti.splice(index, 1);
+                            localStorage.setItem('teachersList', JSON.stringify(docenti));
+                            caricaDocenti();
+                            alert('Docente rimosso con successo!');
+                        }
+                    }
+                };
+
+                // STATISTICHE
+                function aggiornaStatistiche() {
+                    const docenti = JSON.parse(localStorage.getItem('teachersList') || '[]');
+                    const firme = JSON.parse(localStorage.getItem('firmeCollegio') || '[]');
+                    
+                    statTotali.textContent = docenti.length;
+                    statFirmato.textContent = firme.length;
+                    
+                    // Calcola ritardi
+                    const ritardi = firme.filter(firma => firma.stato && firma.stato.includes('ritardo'));
+                    statRitardo.textContent = ritardi.length;
+                    
+                    statNonFirmato.textContent = docenti.length - firme.length;
+                }
+
+                // VISUALIZZA FIRME
+viewSignaturesBtn.addEventListener('click', function() {
+    const firmeIngresso = JSON.parse(localStorage.getItem('firmeCollegio') || '[]');
+    const firmeUscita = JSON.parse(localStorage.getItem('usciteCollegio') || '[]');
+    
+    const tutteLeFirme = [...firmeIngresso, ...firmeUscita.map(f => ({...f, tipo: 'uscita'}))];
+    
+    if (tutteLeFirme.length === 0) {
+        signaturesList.innerHTML = '<p>Nessuna firma registrata</p>';
+    } else {
+        let html = '<h3>Firme Registrate:</h3>';
+        
+        tutteLeFirme.forEach(firma => {
+            let statoClass = '';
+            let tipoText = firma.tipo === 'uscita' ? '🚪 USCITA' : '📋 INGRESSO';
+            
+            if (firma.stato && firma.stato.includes('ritardo')) {
+                statoClass = 'in-ritardo';
+            } else {
+                statoClass = 'in-orario';
+            }
+            
+            html += `
+                <div class="signature-item">
+                    <strong>${firma.nome}</strong> - ${firma.materia} <small>(${tipoText})</small><br>
+                    <small>${firma.timestamp} - 
+                    <span class="${statoClass}">${firma.stato || 'In orario'}</span> - 
+                    Distanza: ${firma.distance} km</small><br>
+                    <strong>Firma:</strong><br>
+                    <img src="${firma.signature}" alt="Firma di ${firma.nome}" class="signature-image">
+                </div>
+            `;
+        });
+        
+        signaturesList.innerHTML = html;
+    }
+    signaturesList.style.display = 'block';
+});
+
+                // DOWNLOAD HTML
+downloadHTMLBtn.addEventListener('click', function() {
+    const firmeIngresso = JSON.parse(localStorage.getItem('firmeCollegio') || '[]');
+    const firmeUscita = JSON.parse(localStorage.getItem('usciteCollegio') || '[]');
+    const docenti = JSON.parse(localStorage.getItem('teachersList') || '[]');
+    const orarioInizio = localStorage.getItem('orarioInizioCollegio');
+    
+    let html = `
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Report Firme Collegio Docenti</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .header { text-align: center; background: #2c3e50; color: white; padding: 20px; border-radius: 10px; margin-bottom: 30px; }
+        .teacher-card { border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin: 15px 0; page-break-inside: avoid; }
+        .signed { background: #d4edda; border-left: 4px solid #28a745; }
+        .signed-exit { background: #d1ecf1; border-left: 4px solid #17a2b8; }
+        .signed-both { background: #d4edda; border-left: 4px solid #28a745; }
+        .late { background: #f8d7da; border-left: 4px solid #dc3545; }
+        .not-signed { background: #fff3cd; border-left: 4px solid #ffc107; }
+        .signature-img { max-width: 200px; border: 1px solid #ccc; border-radius: 5px; margin-top: 10px; }
+        .stats { background: #e9ecef; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .timestamp { font-size: 0.9em; color: #666; }
+        .presence-info { display: flex; justify-content: space-between; margin: 10px 0; }
+        .presence-section { flex: 1; padding: 10px; }
+        @media print { .teacher-card { margin: 10px 0; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Report Firme Collegio Docenti</h1>
+        <p>Generato il ${new Date().toLocaleString('it-IT')}</p>
+        `;
+        
+        if (orarioInizio) {
+            html += `<p><strong>Orario di inizio collegio:</strong> ${new Date(orarioInizio).toLocaleString('it-IT')}</p>`;
+        }
+        
+        html += `
+    </div>
+    
+    <div class="stats">
+        <h3>📊 Statistiche</h3>
+        <p><strong>Docenti totali:</strong> ${docenti.length}</p>
+        <p><strong>Ingressi registrati:</strong> ${firmeIngresso.length}</p>
+        <p><strong>Uscite registrate:</strong> ${firmeUscita.length}</p>
+        <p><strong>In orario:</strong> ${firmeIngresso.filter(f => !f.stato || !f.stato.includes('ritardo')).length}</p>
+        <p><strong>In ritardo:</strong> ${firmeIngresso.filter(f => f.stato && f.stato.includes('ritardo')).length}</p>
+        <p><strong>Mancanti ingresso:</strong> ${docenti.length - firmeIngresso.length}</p>
+    </div>
+        `;
+
+    // Crea una mappa dei docenti per nome per un accesso rapido
+    const docentiMap = {};
+    docenti.forEach(docente => {
+        docentiMap[docente.nome] = docente;
+    });
+
+    docenti.forEach(docente => {
+        const ingresso = firmeIngresso.find(f => f.nome === docente.nome);
+        const uscita = firmeUscita.find(f => f.nome === docente.nome);
+        
+        let cardClass = 'not-signed';
+        let statusIcon = '❌';
+        let statusText = 'Non presente';
+        
+        if (ingresso && uscita) {
+            cardClass = 'signed-both';
+            statusIcon = '✅';
+            statusText = 'Presente con uscita';
+        } else if (ingresso) {
+            cardClass = 'signed';
+            statusIcon = '⏳';
+            statusText = 'Presente (nessuna uscita)';
+        } else if (uscita) {
+            cardClass = 'signed-exit';
+            statusIcon = '🚪';
+            statusText = 'Uscita senza ingresso';
+        }
+        
+        if (ingresso && ingresso.stato && ingresso.stato.includes('ritardo')) {
+            statusIcon = '⏰';
+            statusText = 'In ritardo' + (uscita ? ' con uscita' : '');
+        }
+
+        // USA LA MATERIA DALLA FIRMA SE DISPONIBILE, ALTRIMENTI DALLA LISTA DOCENTI
+        const materiaIngresso = ingresso ? ingresso.materia : docente.materia;
+        const materiaUscita = uscita ? uscita.materia : docente.materia;
+        const materiaMostrata = ingresso ? materiaIngresso : (uscita ? materiaUscita : docente.materia);
+
+        html += `
+    <div class="teacher-card ${cardClass}">
+        <h3>${statusIcon} ${docente.nome} - ${materiaMostrata}</h3>
+        <p><strong>Stato:</strong> ${statusText}</p>
+        
+        <div class="presence-info">
+            <div class="presence-section">
+                <h4>Ingresso</h4>
+        `;
+        
+        if (ingresso) {
+            html += `
+                <p><strong>Orario:</strong> <span class="timestamp">${ingresso.timestamp}</span></p>
+                <p><strong>Stato:</strong> ${ingresso.stato || 'In orario'}</p>
+                <p><strong>Materia:</strong> ${ingresso.materia}</p>
+                <p><strong>Distanza:</strong> ${ingresso.distance} km</p>
+                <div>
+                    <strong>Firma ingresso:</strong><br>
+                    <img src="${ingresso.signature}" alt="Firma ingresso di ${docente.nome}" class="signature-img">
+                </div>
+            `;
+        } else {
+            html += `<p><em>Ingresso non registrato</em></p>`;
+        }
+        
+        html += `
+            </div>
+            <div class="presence-section">
+                <h4>Uscita</h4>
+        `;
+        
+        if (uscita) {
+            html += `
+                <p><strong>Orario:</strong> <span class="timestamp">${uscita.timestamp}</span></p>
+                <p><strong>Materia:</strong> ${uscita.materia}</p>
+                <p><strong>Distanza:</strong> ${uscita.distance} km</p>
+                <div>
+                    <strong>Firma uscita:</strong><br>
+                    <img src="${uscita.signature}" alt="Firma uscita di ${docente.nome}" class="signature-img">
+                </div>
+            `;
+        } else {
+            html += `<p><em>Uscita non registrata</em></p>`;
+        }
+        
+        html += `
+            </div>
+        </div>
+    </div>
+        `;
+    });
+
+    html += `
+    <div class="stats">
+        <p><strong>Report generato automaticamente dal Sistema Firma Digitale</strong></p>
+        <p><em>Include sia le firme di ingresso che di uscita</em></p>
+    </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `report_completo_collegio_${new Date().toISOString().split('T')[0]}.html`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+});
+
+// DOWNLOAD EXCEL
+downloadExcelBtn.addEventListener('click', function() {
+    const firmeIngresso = JSON.parse(localStorage.getItem('firmeCollegio') || '[]');
+    const firmeUscita = JSON.parse(localStorage.getItem('usciteCollegio') || '[]');
+    const docenti = JSON.parse(localStorage.getItem('teachersList') || '[]');
+    
+    if (docenti.length === 0) {
+        alert('Nessun docente nella lista');
+        return;
+    }
+
+    const excelData = [
+        ['Docente', 'Materia Ingresso', 'Materia Uscita', 'Data/Ora Ingresso', 'Stato Ingresso', 'Distanza Ingresso (km)', 'Firma Ingresso Presente', 
+         'Data/Ora Uscita', 'Distanza Uscita (km)', 'Firma Uscita Presente', 'Stato Completo']
+    ];
+
+    // Crea una mappa dei docenti per nome per un accesso rapido
+    const docentiMap = {};
+    docenti.forEach(docente => {
+        docentiMap[docente.nome] = docente;
+    });
+
+    docenti.forEach(docente => {
+        const ingresso = firmeIngresso.find(f => f.nome === docente.nome);
+        const uscita = firmeUscita.find(f => f.nome === docente.nome);
+        
+        let statoCompleto = 'Assente';
+        if (ingresso && uscita) {
+            statoCompleto = 'Presente con uscita';
+        } else if (ingresso) {
+            statoCompleto = ingresso.stato && ingresso.stato.includes('ritardo') ? 'In ritardo' : 'Presente';
+        } else if (uscita) {
+            statoCompleto = 'Uscita senza ingresso';
+        }
+
+        // USA LE MATERIE DALLE FIRME SE DISPONIBILI
+        const materiaIngresso = ingresso ? ingresso.materia : 'Non registrata';
+        const materiaUscita = uscita ? uscita.materia : 'Non registrata';
+
+        excelData.push([
+            docente.nome,
+            materiaIngresso,
+            materiaUscita,
+            ingresso ? ingresso.timestamp : '',
+            ingresso ? (ingresso.stato || 'In orario') : '',
+            ingresso ? ingresso.distance : '',
+            ingresso ? 'SI' : 'NO',
+            uscita ? uscita.timestamp : '',
+            uscita ? uscita.distance : '',
+            uscita ? 'SI' : 'NO',
+            statoCompleto
+        ]);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(excelData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Presenze Collegio');
+    XLSX.writeFile(wb, `presenze_complete_collegio_${new Date().toISOString().split('T')[0]}.xlsx`);
+});
+
+                // RESET DATI
+                resetFirmeBtn.addEventListener('click', function() {
+    if (confirm('Sei sicuro di voler cancellare TUTTE le firme? Questa operazione non può essere annullata.')) {
+        localStorage.removeItem('firmeCollegio');
+        localStorage.removeItem('usciteCollegio'); // Aggiungiamo anche il reset delle uscite per coerenza
+        alert('Tutte le firme sono state cancellate.');
+        aggiornaStatistiche();
+
+        // Se la sezione delle firme dettagliate è visibile, la aggiorniamo
+        if (signaturesList.style.display === 'block') {
+            // Simuliamo un click sul pulsante "Vedi Firme Dettagliate" per aggiornare la lista
+            viewSignaturesBtn.click();
+        }
+    }
+});
+
+                resetDocentiBtn.addEventListener('click', function() {
+                    if (confirm('Sei sicuro di voler cancellare l\'elenco docenti?')) {
+                        localStorage.removeItem('teachersList');
+                        caricaDocenti();
+                        alert('Elenco docenti cancellato.');
+                    }
+                });
+
+                resetCompletoBtn.addEventListener('click', function() {
+    if (confirm('Sei sicuro di voler resettare COMPLETAMENTE il sistema? Verranno cancellati TUTTI i dati.')) {
+        localStorage.removeItem('firmeCollegio');
+        localStorage.removeItem('usciteCollegio');
+        localStorage.removeItem('teachersList');
+        localStorage.removeItem('orarioInizioCollegio');
+        caricaDocenti();
+        caricaOrario();
+        aggiornaStatistiche();
+
+        // Se la sezione delle firme dettagliate è visibile, la aggiorniamo
+        if (signaturesList.style.display === 'block') {
+            viewSignaturesBtn.click();
+        }
+        alert('Sistema resettato completamente.');
+    }
+});
+            }
+        });
+    </script>
+</body>
+</html>
